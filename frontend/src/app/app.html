@@ -1,0 +1,70 @@
+<main class="page">
+  <section class="card">
+    <h1>Spin Wheel Game</h1>
+    <p class="sub">Daily limit: {{ maxSpinsPerDay() }} spins per user</p>
+
+    <div class="auth-row">
+      <input
+        type="text"
+        [ngModel]="userId()"
+        (ngModelChange)="userId.set($event)"
+        placeholder="Enter user ID"
+        [disabled]="isAuthenticated()"
+      />
+      <button (click)="login()" [disabled]="isAuthenticated()">Start Session</button>
+      <button
+        class="restart-btn"
+        (click)="restartGame()"
+        [disabled]="!isAuthenticated() || isSpinning()"
+      >
+        Restart Game
+      </button>
+    </div>
+
+    <p class="status" *ngIf="isAuthenticated()">Remaining spins today: {{ remainingSpins() }}</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <svg
+        viewBox="0 0 300 300"
+        class="wheel"
+        [style.transform]="'rotate(' + rotation() + 'deg)'"
+        [class.spinning]="isSpinning()"
+      >
+        <g *ngFor="let item of wheelItems(); let i = index">
+          <path [attr.d]="segmentPath(i)" [attr.fill]="i % 2 === 0 ? '#7a5cff' : '#ff7f50'"></path>
+          <text
+            [attr.x]="labelPosition(i).x"
+            [attr.y]="labelPosition(i).y"
+            [attr.transform]="'rotate(' + labelPosition(i).rotate + ' ' + labelPosition(i).x + ' ' + labelPosition(i).y + ')'"
+          >
+            {{ item }}
+          </text>
+        </g>
+      </svg>
+      <button class="spin-btn" (click)="spin()" [disabled]="!canSpin()">
+        {{ isSpinning() ? 'Spinning...' : 'SPIN' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="card history">
+    <h2>Your Spins</h2>
+    <ul>
+      <li *ngFor="let spin of spinHistory()">
+        <strong>{{ spin.result }}</strong>
+        <span>{{ spin.timestamp | date:'medium' }}</span>
+      </li>
+    </ul>
+    <p *ngIf="spinHistory().length === 0">No spins yet.</p>
+  </section>
+</main>
+
+<div class="popup-backdrop" *ngIf="showPopup()" (click)="closePopup()">
+  <div class="popup" (click)="$event.stopPropagation()">
+    <h3>Congratulations!</h3>
+    <p>You won: <strong>{{ result() }}</strong></p>
+    <button (click)="closePopup()">Close</button>
+  </div>
+</div>
